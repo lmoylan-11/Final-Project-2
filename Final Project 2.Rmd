@@ -1,0 +1,105 @@
+---
+title: "Project 2"
+author: "Anthony Ferraro, Lauren Moylan, Anna Weiss"
+date: 4/14/26
+output: 
+  html_document:
+    code_folding: hide
+---
+
+```{r setup, include=FALSE, warning=FALSE, message=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library (tidyverse)
+library(dplyr)
+library (lubridate)
+```
+
+### Introduction
+
+#### Description of Data
+
+This data looks at the number of visitors per month at various museums in 
+El-Pueblo, Los Angeles including Avila Adobe, Chinese American Museum, Firehouse
+Museum, and many other museums. We plan to analyze the relationship between the
+date and the number  of visitors at the America Tropical Interpretive Center. 
+The sample size for this data set is 138, meaning it accounts for 138 months of 
+visitors.  
+
+https://catalog.data.gov/dataset/museum-visitors
+
+
+### Data Import 
+
+```{r} 
+
+Museum_data<-read_csv("Museum_Visitors (1).csv",show_col_types=FALSE)
+
+Clean_Museum_data<-Museum_data %>% 
+  select("Month", "America Tropical Interpretive Center","Avila Adobe") 
+
+Final_Museum_data<-Clean_Museum_data %>% mutate(Month = my(Month))
+
+```
+### Data Analysis 
+
+#### Museum Visitors Over Time 
+
+```{r}
+ggplot(Final_Museum_data, aes(x=Month, y=`America Tropical Interpretive Center`))+
+  geom_line()+
+  labs(
+    title= "America Tropical Interpretive Center Visitors Over Time",
+    y="Visitors",
+    x="Time"
+  )
+```
+
+Given the graph above, you can see the overall decline in the number of visitors
+at the America Tropical Interpretive Center Museum between 2015-2025. Also, in 
+2020 there is a drop to 0 visitors which makes sense as many museums were closed
+during Covid-19. 
+
+
+#### Visitors By Month 
+
+
+```{r}
+monthly_data <- Final_Museum_data %>%
+  mutate(MonthName = month(Month, label = TRUE)) %>%
+  group_by(MonthName) %>%
+  summarise(
+    total_visitors = sum(`America Tropical Interpretive Center`, na.rm = TRUE)
+  )
+
+ggplot(monthly_data, aes(x = MonthName, y = total_visitors)) +
+  geom_col() +
+  labs(
+    title = "Total Visitors by Month",
+    x = "Month",
+    y = "Visitors"
+  )
+
+monthly_data %>% group_by(MonthName) %>% count(total_visitors)%>% 
+  arrange(desc(total_visitors)) %>%knitr::kable()
+```
+
+
+Given the graph and number summary May, July, and March have the highest total 
+visitors to the America Tropical Interpretive Center Museum. On the other end 
+February, December, and September have the lowest amount of visitors. We presume
+the higher number of visitors in the summer and late spring is due to kids being
+out of school. 
+
+
+### Conclusion 
+
+
+Given the first graph that looks at the relationship between time and total 
+visitors at the America Tropical Interpretive Center Museum, it is clear that 
+there has been a decline in the amount of visitors to the museum between the 
+years of 2015 and 2025. There is also a drop to 0 visitors in the year 2020, 
+lining up with the year of the pandemic. The second graph also shows that May, 
+June, and July have the highest amount of visitors per month at America Tropical
+Interpretive Center Museum and February, December, and September have the least 
+amount of visitors. 
+
